@@ -431,8 +431,11 @@ impl Puller {
             let modified = std::time::SystemTime::UNIX_EPOCH
                 + std::time::Duration::from_secs(file_info.modified_s as u64)
                 + std::time::Duration::from_nanos(file_info.modified_ns as u64);
-            let mtime = filetime::FileTime::from_system_time(modified);
-            if let Err(e) = filetime::set_file_mtime(&file_path, mtime) {
+            if let Err(e) = std::fs::OpenOptions::new()
+                .write(true)
+                .open(&file_path)
+                .and_then(|f| f.set_times(std::fs::FileTimes::new().set_modified(modified)))
+            {
                 warn!(file = %file_info.name, error = %e, "Failed to set file modification time");
             }
             if let Err(e) = db.update_file(folder_id, file_info.clone()).await {
@@ -642,8 +645,11 @@ impl Puller {
             + std::time::Duration::from_secs(file_info.modified_s as u64)
             + std::time::Duration::from_nanos(file_info.modified_ns as u64);
 
-        let mtime = filetime::FileTime::from_system_time(modified);
-        if let Err(e) = filetime::set_file_mtime(&file_path, mtime) {
+        if let Err(e) = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&file_path)
+            .and_then(|f| f.set_times(std::fs::FileTimes::new().set_modified(modified)))
+        {
             warn!(
                 file = %file_info.name,
                 error = %e,
