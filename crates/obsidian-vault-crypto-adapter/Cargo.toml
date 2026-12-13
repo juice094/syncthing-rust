@@ -6,12 +6,13 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-aes-gcm = "0.10"
-aes-siv = "0.7"
+aes-gcm = "0.11"
+aes-siv = "0.8"
 argon2 = "0.5"
 base32 = "0.5"
 clap = { version = "4.5", features = ["derive"] }
-hkdf = "0.12"
+hkdf = "0.13"
+rand = { workspace = true }
 sha2 = { workspace = true }
 thiserror = { workspace = true }
 walkdir = { workspace = true }

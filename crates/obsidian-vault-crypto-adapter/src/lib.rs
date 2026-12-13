@@ -6,10 +6,9 @@
 //! mirror suitable for syncing. Test/dev tooling only — must not enter the
 //! production sync path.
 
-use aes_gcm::aead::rand_core::RngCore;
 use aes_gcm::{
-    aead::{Aead, AeadCore, KeyInit, OsRng},
-    Aes256Gcm, Key as AesKey, Nonce,
+    aead::{Aead, Generate, KeyInit, Nonce},
+    Aes256Gcm, Key as AesKey,
 };
 use aes_siv::{Aes256SivAead, Key as SivKey};
 use argon2::Argon2;
@@ -144,7 +143,7 @@ impl CryptoAdapter {
     /// Returns `Error::Encrypt` if encryption fails.
     pub fn encrypt_content(&self, plaintext: &[u8]) -> Result<Vec<u8>> {
         let cipher = Aes256Gcm::new(&self.content_key);
-        let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
+        let nonce = Nonce::<Aes256Gcm>::generate();
         let ciphertext = cipher
             .encrypt(&nonce, plaintext)
             .map_err(|e| Error::Encrypt(format!("content encrypt failed: {e}")))?;
@@ -171,12 +170,13 @@ impl CryptoAdapter {
         if version != FORMAT_VERSION {
             return Err(Error::UnsupportedVersion(version));
         }
-        let nonce = Nonce::from_slice(&ciphertext[1..1 + NONCE_LEN]);
+        let nonce = Nonce::<Aes256Gcm>::try_from(&ciphertext[1..1 + NONCE_LEN])
+            .map_err(|_| Error::InvalidFormat)?;
         let encrypted = &ciphertext[1 + NONCE_LEN..];
 
         let cipher = Aes256Gcm::new(&self.content_key);
         cipher
-            .decrypt(nonce, encrypted)
+            .decrypt(&nonce, encrypted)
             .map_err(|e| Error::Decrypt(format!("content decrypt failed: {e}")))
     }
 
@@ -264,7 +264,7 @@ impl CryptoAdapter {
 /// Generate a new random 16-byte salt for `CryptoAdapter::from_password`.
 pub fn generate_salt() -> [u8; SALT_LEN] {
     let mut salt = [0u8; SALT_LEN];
-    OsRng.fill_bytes(&mut salt);
+    rand::fill(&mut salt);
     salt
 }
 
