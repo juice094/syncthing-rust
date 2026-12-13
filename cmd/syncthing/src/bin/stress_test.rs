@@ -306,9 +306,11 @@ async fn main() -> anyhow::Result<()> {
         );
         // T-F1: memory sampling via spawn_blocking to avoid freezing tokio worker on Windows
         let sysinfo_task = move || {
-            let mut sys = System::new_with_specifics(
+            let Ok(mut sys) = System::new_with_specifics(
                 RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing().with_memory()),
-            );
+            ) else {
+                return 0;
+            };
             sys.refresh_processes_specifics(
                 ProcessesToUpdate::All,
                 true,

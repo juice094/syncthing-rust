@@ -67,7 +67,7 @@ async fn main() -> anyhow::Result<()> {
 
     let mut sys = System::new_with_specifics(
         RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()),
-    );
+    )?;
 
     if is_empty_or_missing(&args.output).await {
         let header = build_csv_header(proc_ids.len(), args.logs.len(), args.sync_dirs.len());

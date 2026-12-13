@@ -23,7 +23,8 @@ pub fn acquire(config_dir: &Path) -> Result<(), String> {
         if let Ok(pid) = pid_str.trim().parse::<u32>() {
             let s = System::new_with_specifics(
                 RefreshKind::nothing().with_processes(ProcessRefreshKind::everything()),
-            );
+            )
+            .map_err(|e| format!("Failed to query system processes: {e}"))?;
             if s.process(sysinfo::Pid::from(pid as usize)).is_some() {
                 return Err(format!(
                     "Error: Another syncthing-rust instance is already running (PID {}).\n       If you want to run multiple instances, use --config-dir to separate configurations.",
@@ -78,8 +79,10 @@ pub fn is_process_alive(pid: u32) -> bool {
     if pid == 0 {
         return false;
     }
-    let s = System::new_with_specifics(
+    let Ok(s) = System::new_with_specifics(
         RefreshKind::nothing().with_processes(ProcessRefreshKind::everything()),
-    );
+    ) else {
+        return false;
+    };
     s.process(sysinfo::Pid::from(pid as usize)).is_some()
 }
