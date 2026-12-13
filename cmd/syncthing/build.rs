@@ -13,7 +13,10 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
 
     // Windows 可执行文件资源：应用图标（资源管理器/任务栏显示）
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+    // 用 #[cfg] 而非运行时 if：embed-resource 仅在 cfg(windows) build-dependencies 中声明，
+    // 非 Windows 目标编译期解析不到该 crate。
+    #[cfg(target_os = "windows")]
+    {
         println!("cargo:rerun-if-changed=assets/app.rc");
         println!("cargo:rerun-if-changed=assets/app.ico");
         embed_resource::compile("assets/app.rc", embed_resource::NONE)

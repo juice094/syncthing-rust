@@ -11,9 +11,18 @@ use rustls::pki_types::pem::PemObject;
 
 static CRYPTO_PROVIDER_INIT: Once = Once::new();
 
+/// Returns the pinned `ring` crypto provider.
+///
+/// `ring` is kept intentionally to avoid an `aws-lc-rs` toolchain migration;
+/// rustls 0.23.48+ deprecates the ring constructor for lacking PQ algorithms.
+#[allow(deprecated)]
+pub fn ring_crypto_provider() -> rustls::crypto::CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
 fn ensure_crypto_provider() {
     CRYPTO_PROVIDER_INIT.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = ring_crypto_provider().install_default();
     });
 }
 
@@ -169,7 +178,8 @@ impl SyncthingTlsConfig {
     /// # Errors
     /// Returns a rustls error if the configuration is invalid.
     pub fn server_config(&self) -> std::result::Result<ServerConfig, rustls::Error> {
-        let mut config = ServerConfig::builder()
+        let mut config = ServerConfig::builder_with_provider(Arc::new(ring_crypto_provider()))
+            .with_safe_default_protocol_versions()?
             .with_client_cert_verifier(Arc::new(SyncthingClientCertVerifier))
             .with_single_cert(self.cert_chain.clone(), self.private_key.clone_key())?;
         config.alpn_protocols = vec![b"bep/1.0".to_vec()];
@@ -181,7 +191,8 @@ impl SyncthingTlsConfig {
     /// # Errors
     /// Returns a rustls error if the configuration is invalid.
     pub fn client_config(&self) -> std::result::Result<ClientConfig, rustls::Error> {
-        let mut config = ClientConfig::builder()
+        let mut config = ClientConfig::builder_with_provider(Arc::new(ring_crypto_provider()))
+            .with_safe_default_protocol_versions()?
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(SyncthingCertVerifier))
             .with_client_auth_cert(self.cert_chain.clone(), self.private_key.clone_key())?;
@@ -194,7 +205,8 @@ impl SyncthingTlsConfig {
     /// # Errors
     /// Returns a rustls error if the configuration is invalid.
     pub fn relay_server_config(&self) -> std::result::Result<ServerConfig, rustls::Error> {
-        let mut config = ServerConfig::builder()
+        let mut config = ServerConfig::builder_with_provider(Arc::new(ring_crypto_provider()))
+            .with_safe_default_protocol_versions()?
             .with_client_cert_verifier(Arc::new(SyncthingClientCertVerifier))
             .with_single_cert(self.cert_chain.clone(), self.private_key.clone_key())?;
         config.alpn_protocols = vec![b"bep-relay".to_vec()];
@@ -206,7 +218,8 @@ impl SyncthingTlsConfig {
     /// # Errors
     /// Returns a rustls error if the configuration is invalid.
     pub fn relay_client_config(&self) -> std::result::Result<ClientConfig, rustls::Error> {
-        let mut config = ClientConfig::builder()
+        let mut config = ClientConfig::builder_with_provider(Arc::new(ring_crypto_provider()))
+            .with_safe_default_protocol_versions()?
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(SyncthingCertVerifier))
             .with_client_auth_cert(self.cert_chain.clone(), self.private_key.clone_key())?;
