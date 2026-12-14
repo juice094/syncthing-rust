@@ -192,7 +192,7 @@ pub fn cleanup() {
             }
             CLEANED_UP.store(true, Ordering::Release);
             // PostMessage(WM_CLOSE) -> DefWindowProc -> DestroyWindow -> WM_DESTROY -> PostQuitMessage
-            let _ = PostMessageW(HWND(s.hwnd as *mut _), WM_CLOSE, WPARAM(0), LPARAM(0));
+            let _ = PostMessageW(Some(HWND(s.hwnd as *mut _)), WM_CLOSE, WPARAM(0), LPARAM(0));
         }
     }
 }
@@ -290,7 +290,7 @@ unsafe fn load_state_icon(icon_type: IconType) -> Option<HICON> {
     let image_data = data.get(start..end)?;
     CreateIconFromResourceEx(
         image_data,
-        windows::Win32::Foundation::BOOL(1),
+        true,
         0x0003_0000,
         entry.width as i32,
         entry.height as i32,
@@ -332,7 +332,7 @@ unsafe fn tray_thread(tx: Sender<TrayEvent>) -> anyhow::Result<()> {
         0,
         None,
         None,
-        hinstance,
+        Some(hinstance),
         None,
     )?;
 
@@ -420,12 +420,12 @@ unsafe fn show_context_menu(hwnd: HWND) {
         TPM_LEFTALIGN | TPM_BOTTOMALIGN,
         pt.x,
         pt.y,
-        0,
+        None,
         hwnd,
         None,
     );
     // Shell convention: post WM_NULL after the menu closes.
-    let _ = PostMessageW(hwnd, WM_NULL, WPARAM(0), LPARAM(0));
+    let _ = PostMessageW(Some(hwnd), WM_NULL, WPARAM(0), LPARAM(0));
     let _ = DestroyMenu(hmenu);
 }
 

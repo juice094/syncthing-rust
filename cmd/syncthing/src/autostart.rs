@@ -82,7 +82,7 @@ fn set_reg_value(hkey: HKEY, name: &str, value: &str) -> anyhow::Result<()> {
         RegSetValueExW(
             hkey,
             windows::core::PCWSTR::from_raw(name_wide.as_ptr()),
-            0,
+            None,
             REG_SZ,
             Some(std::slice::from_raw_parts(
                 value_wide.as_ptr() as *const u8,
