@@ -408,21 +408,21 @@ async fn run() -> Result<()> {
 
                             unsafe extern "system" fn handler(
                                 ctrl_type: u32,
-                            ) -> windows::Win32::Foundation::BOOL {
+                            ) -> windows::core::BOOL {
                                 match ctrl_type {
                                     2 | 5 | 6 => {
                                         // CTRL_CLOSE_EVENT | CTRL_SHUTDOWN_EVENT | CTRL_LOGOFF_EVENT
                                         CTRL_EVENT.store(true, Ordering::SeqCst);
-                                        windows::Win32::Foundation::BOOL(1)
+                                        windows::core::BOOL(1)
                                     }
-                                    _ => windows::Win32::Foundation::BOOL(0),
+                                    _ => windows::core::BOOL(0),
                                 }
                             }
 
                             unsafe {
                                 let _ = windows::Win32::System::Console::SetConsoleCtrlHandler(
                                     Some(handler),
-                                    windows::Win32::Foundation::BOOL(1),
+                                    true,
                                 );
                             }
 
@@ -1577,7 +1577,8 @@ fn is_process_alive(pid: u32) -> bool {
 
 #[cfg(windows)]
 fn focus_window_by_pid(target_pid: u32) {
-    use windows::Win32::Foundation::{BOOL, HWND, LPARAM};
+    use windows::core::BOOL;
+    use windows::Win32::Foundation::{HWND, LPARAM};
     use windows::Win32::UI::WindowsAndMessaging::{
         EnumWindows, GetWindowThreadProcessId, IsWindowVisible, SetForegroundWindow, ShowWindow,
         SW_SHOWNORMAL,
