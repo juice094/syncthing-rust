@@ -91,8 +91,12 @@ fn render_sized_svg_to_ico(size_sources: &[(u32, &str)]) -> Vec<u8> {
         let svg_path = Path::new("assets/icons").join(format!("{source}.svg"));
         let svg = std::fs::read_to_string(&svg_path)
             .unwrap_or_else(|e| panic!("failed to read {}: {}", svg_path.display(), e));
-        let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default())
-            .unwrap_or_else(|e| panic!("failed to parse {}: {}", svg_path.display(), e));
+        let tree = resvg::usvg::Tree::from_str(
+            &svg,
+            &resvg::usvg::Options::default(),
+            &resvg::usvg::Resolvers::default(),
+        )
+        .unwrap_or_else(|e| panic!("failed to parse {}: {}", svg_path.display(), e));
 
         images.push(render_svg_to_bgra(&tree, *size));
         sizes.push(*size);
