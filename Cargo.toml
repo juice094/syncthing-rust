@@ -63,7 +63,7 @@ parking_lot = "0.13"
 notify = "9"
 tempfile = "3"
 socket2 = "0.5"
-walkdir = "2"
+walkdir = "3"
 
 # 可选传输层
 tokio-tungstenite = "0.30"
