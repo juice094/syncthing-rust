@@ -35,7 +35,7 @@ struct Edit {
 
 impl Edit {
     /// Builds the edit list for one side from a base-vs-side diff.
-    fn from_diff(diff: &TextDiff<'_, '_, '_, str>, side: &str) -> Vec<Self> {
+    fn from_diff(diff: &TextDiff<'_, '_, str>, side: &str) -> Vec<Self> {
         let side_lines = split_lines(side);
         let mut edits = Vec::new();
         for op in diff.ops() {
