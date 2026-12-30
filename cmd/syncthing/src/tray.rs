@@ -87,37 +87,6 @@ impl BalloonIcon {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_balloon_icon_to_niif() {
-        assert_eq!(BalloonIcon::None.to_niif(), NIIF_NONE);
-        assert_eq!(BalloonIcon::Info.to_niif(), NIIF_INFO);
-        assert_eq!(BalloonIcon::Warning.to_niif(), NIIF_WARNING);
-        assert_eq!(BalloonIcon::Error.to_niif(), NIIF_ERROR);
-    }
-
-    #[test]
-    fn test_icon_type_system_mapping() {
-        // 系统图标选择仅用于 Error/Syncing；Default/Idle 优先使用自定义图标。
-        assert!(IconType::Default.to_system_icon() == IDI_APPLICATION);
-        assert!(IconType::Idle.to_system_icon() == IDI_INFORMATION);
-        assert!(IconType::Syncing.to_system_icon() == IDI_WARNING);
-        assert!(IconType::Error.to_system_icon() == IDI_ERROR);
-    }
-
-    #[test]
-    fn test_tray_event_variants() {
-        // 事件枚举在 Windows 消息循环和主线程之间传递，需保证 Copy + Eq。
-        let e1 = TrayEvent::OpenTui;
-        let e2 = TrayEvent::OpenTui;
-        assert_eq!(e1, e2);
-        assert_ne!(e1, TrayEvent::Exit);
-    }
-}
-
 /// Thread-safe state store (replaces a static mut).
 static STATE: OnceLock<TrayState> = OnceLock::new();
 
@@ -631,4 +600,35 @@ pub unsafe fn show_notification(_hwnd: HWND, title: &str, text: &str, icon: Ball
 
     // SAFETY: Shell_NotifyIconW is thread-safe.
     let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_balloon_icon_to_niif() {
+        assert_eq!(BalloonIcon::None.to_niif(), NIIF_NONE);
+        assert_eq!(BalloonIcon::Info.to_niif(), NIIF_INFO);
+        assert_eq!(BalloonIcon::Warning.to_niif(), NIIF_WARNING);
+        assert_eq!(BalloonIcon::Error.to_niif(), NIIF_ERROR);
+    }
+
+    #[test]
+    fn test_icon_type_system_mapping() {
+        // 系统图标选择仅用于 Error/Syncing；Default/Idle 优先使用自定义图标。
+        assert!(IconType::Default.to_system_icon() == IDI_APPLICATION);
+        assert!(IconType::Idle.to_system_icon() == IDI_INFORMATION);
+        assert!(IconType::Syncing.to_system_icon() == IDI_WARNING);
+        assert!(IconType::Error.to_system_icon() == IDI_ERROR);
+    }
+
+    #[test]
+    fn test_tray_event_variants() {
+        // 事件枚举在 Windows 消息循环和主线程之间传递，需保证 Copy + Eq。
+        let e1 = TrayEvent::OpenTui;
+        let e2 = TrayEvent::OpenTui;
+        assert_eq!(e1, e2);
+        assert_ne!(e1, TrayEvent::Exit);
+    }
 }
