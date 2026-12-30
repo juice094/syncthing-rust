@@ -12,7 +12,6 @@ use aes_gcm::{
 };
 use aes_siv::{Aes256SivAead, Key as SivKey};
 use argon2::Argon2;
-use base32::Alphabet;
 use hkdf::Hkdf;
 use sha2::Sha256;
 use std::path::{Path, PathBuf};
@@ -113,8 +112,7 @@ impl CryptoAdapter {
         let encrypted = cipher
             .encrypt(&Default::default(), name.as_bytes())
             .map_err(|e| Error::Encrypt(format!("filename encrypt failed: {e}")))?;
-        let alphabet = Alphabet::Rfc4648 { padding: false };
-        Ok(base32::encode(alphabet, &encrypted).to_lowercase())
+        Ok(base32::RFC4648_LOWER_NOPAD.encode(&encrypted))
     }
 
     /// Decrypt a name produced by `encrypt_filename`.
@@ -125,9 +123,9 @@ impl CryptoAdapter {
     /// validation fails, or `Error::Decrypt` if authentication fails.
     pub fn decrypt_filename(&self, encrypted_name: &str) -> Result<String> {
         let cipher = Aes256SivAead::new(&self.filename_key);
-        let alphabet = Alphabet::Rfc4648 { padding: false };
-        let decoded = base32::decode(alphabet, &encrypted_name.to_uppercase())
-            .ok_or(Error::InvalidFilename)?;
+        let decoded = base32::RFC4648_LOWER_NOPAD
+            .decode(&encrypted_name.to_lowercase())
+            .map_err(|_| Error::InvalidFilename)?;
         let plaintext = cipher
             .decrypt(&Default::default(), decoded.as_ref())
             .map_err(|e| Error::Decrypt(format!("filename decrypt failed: {e}")))?;
