@@ -77,3 +77,7 @@ releases/**/stress_test-*
 # Runtime data directory (local state, not source)
 data/
 sbom/
+
+# Local scratch logs and personal materials (not for public repo)
+/tmp/
+/materials/

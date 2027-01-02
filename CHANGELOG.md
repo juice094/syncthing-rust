@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.0.6] — 2027-01-02（Bandwidth Throttling + Configurable SSRF Policy）
+
+### Added
+- **Receive-side bandwidth throttling** (`crates/syncthing-sync/src/throttle.rs`, ADR-20261106): dependency-free token bucket (`TokenBucket`, unlimited when `0` or `None`) plus global options `max_recv_kbps` / `max_send_kbps` for rate-limiting transfers.
+- **Configurable SSRF policy for outbound dials** (`OutboundPolicy` / `allow_private_targets` / `allow_loopback_targets`, ADR-20261106-outbound-address-policy): outbound address validation on dialer paths now honors user-configured private/loopback allow flags instead of a hardcoded policy.
+- **Windows executable icon & branding**: embedded application icon via `embed-resource` (`manifest_optional` 3.x API, `build.rs` Windows-only resource compilation) and updated README brand logo/layout.
+
+### Fixed
+- **Quoted folder paths in config load**: surrounding quotes are stripped from folder paths, repairing run-mode load for quoted `config.json` folder paths (`8f43c21`, `8f06d67`).
+- **Stable Rust CI / build breaks on Linux & macOS**: fixed `build.rs` Windows-only resource compilation cfg and stable-Rust clippy failures (`e296ae3`).
+
+### Changed
+- **Comment & doc policy compliance refactor**: aligned module/API doc comments across `bep-protocol`, `syncthing-core`, `syncthing-net`, `syncthing-sync`, `syncthing-fs`, `syncthing-db`, `syncthing-api`, `versioner`, `crypto-adapter`, and `cmd/syncthing` with `docs/dev/comment-policy.md` (no behavior change).
+- **ADRs & design records**: added 26 ADR documents (`ADR-20261105-*`, `ADR-20261106-*`) and sequence diagrams covering conflict arbitration, connection race/tuning, DB blocking I/O, device ID format, pull-delete quota, remote deletion guards, bandwidth throttle, block resume, and outbound address policy.
+- **Dependency upgrades (Dependabot, CI-verified)**: `prost` 0.12→0.14, `parking_lot` 0.12→0.13, crypto stack (`sha2` 0.11 / `aes-gcm` 0.11 / `aes-siv` 0.8 / `hkdf` 0.13), `lru` 0.18.2→0.19.2, `netdev` 0.46→0.48, `notify` 8→9, `walkdir` 2→3, `resvg` 0.45→0.51, `windows` 0.58→0.101, `sysinfo` 0.39→0.40, `similar` 2.6→3.3, `thiserror` 1.0→2.0, `base32` 0.5→1.0.
+
+### Repo Hygiene
+- `.gitignore` now excludes local `/tmp/` scratch logs and `/materials/` personal working notes.
+- Cleaned merged/closed Dependabot branches (local and remote).
+
+### Stats
+- **Tests**: 472 passed / 0 failed / 5 ignored（2027-01-02 实测 `cargo test --workspace`）
+- **Clippy / fmt**: 0 warnings（`-D warnings -W clippy::await_holding_lock`）
+
 ## [3.0.5] — 2026-10-18（Data-Loss Hardening + E2E Race Elimination）
 
 ### Fixed

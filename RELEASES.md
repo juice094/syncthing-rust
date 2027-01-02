@@ -3,6 +3,27 @@
 > 说明：下方各版本的 **Stats** 为**发布时快照**（含测试数 / CI job 数），仅供历史追溯，不代表当前基线。
 > 当前测试基线与 CI job 组成见 [`docs/agent/testing.md`](docs/agent/testing.md)（唯一事实源）。
 
+## v3.0.6 — Bandwidth Throttling & Configurable SSRF Policy (2027-01-02)
+
+### Headline
+Maintenance release adding token-bucket bandwidth limits and configurable outbound SSRF policy, plus quoted folder-path config fixes, Windows exe icon branding, and CI-verified dependency major upgrades.
+
+### Added
+- **Bandwidth throttling**: hand-rolled `TokenBucket` (`max_recv_kbps` / `max_send_kbps`, `0`/`None` = unlimited) without new crate dependencies
+- **Configurable outbound SSRF policy**: `OutboundPolicy` with `allow_private_targets` / `allow_loopback_targets` applied to outbound address validation
+
+### Fixed & Changed
+- Quoted folder paths in `config.json` no longer break run-mode loading
+- Windows exe embedded icon and README brand layout refresh; 26 ADRs added documenting architecture decisions
+- Crypto stack (`sha2` 0.11 / `aes-gcm` 0.11 / `aes-siv` 0.8 / `hkdf` 0.13), `prost` 0.14, `notify` 9, `windows` 0.101, `thiserror` 2.0, `base32` 1.0 and other Dependabot upgrades, all green on main CI (18/18 jobs)
+
+### Stats
+- **Tests**: 472 passed / 0 failed / 5 ignored（2027-01-02 实测）
+- **Clippy / fmt**: 0 warnings；main CI 18/18 jobs 全绿
+
+### Full notes
+See [CHANGELOG.md](CHANGELOG.md#306--2027-01-02bandwidth-throttling--configurable-ssrf-policy).
+
 ## v3.0.5 — Data-Loss Hardening & E2E Race Elimination (2026-10-18)
 
 ### Headline
